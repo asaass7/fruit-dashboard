@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Админ-панель — Fruit Manager{% endblock %}
+
+{% block content %}
+<div style="margin-top: 90px;">
+    <h2 class="neon-title mb-4"><i class="bi bi-gear"></i> Управление складом</h2>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="neon-card p-4">
+                <h5 class="text-info mb-3">Добавить привоз</h5>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label text-light">Товар</label>
+                        <select name="product_id" id="product_select" class="form-select neon-input" required>
+                            <option value="">Выберите...</option>
+                            {% for p in products %}
+                                <option value="{{ p.id }}" data-unit="{{ p.unit }}" style="color:#000;">{{ p.name }} ({{ p.unit }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light">Количество</label>
+                        <input type="number" step="0.01" name="quantity" id="quantity_input" class="form-control neon-input" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light">Закупочная цена</label>
+                        <input type="number" step="0.01" name="purchase_price" class="form-control neon-input" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-light">Дата привоза</label>
+                        <input type="date" name="arrival_date" class="form-control neon-input">
+                    </div>
+                    <button type="submit" class="btn neon-btn w-100">Добавить</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="neon-card p-4">
+                <h5 class="text-info mb-3">Остатки и цены</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark-neon">
+                        <thead>
+                            <tr>
+                                <th>Товар</th>
+                                <th>Категория</th>
+                                <th>Остаток</th>
+                                <th>Цена (за ед.)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in products %}
+                            {% set total = p.batches | sum(attribute='quantity') %}
+                            {% set is_weight = (p.unit == 'кг') %}
+                            {% set step_val = '0.01' if is_weight else '1' %}
+                            <tr>
+                                <td>{{ p.name }}</td>
+                                <td>{{ p.category }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('set_stock', id=p.id) }}" class="d-flex gap-1 align-items-center">
+                                        <input type="number" step="{{ step_val }}" min="0" name="quantity" value="{{ '%.2f'|format(total or 0) if is_weight else (total or 0)|int }}" class="form-control neon-input" style="width: 100px; padding: 6px 10px;">
+                                        <button class="btn btn-sm btn-outline-info" type="submit" title="Установить точное количество">✓</button>
+                                    </form>
+                                    <small class="text-secondary">{{ p.unit }}</small>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('update_price', id=p.id) }}" class="d-flex gap-1">
+                                        <input type="number" step="0.01" name="price_per_unit" value="{{ p.price_per_unit }}" class="form-control neon-input" style="width: 100px; padding: 6px 10px;">
+                                        <button class="btn btn-sm btn-outline-warning" type="submit" title="Изменить цену">✓</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="neon-card p-4 mt-4">
+        <h5 class="text-info mb-3">Добавить новый товар</h5>
+        <form method="POST" action="{{ url_for('add_product') }}" class="row g-2">
+            <div class="col-md-3">
+                <input type="text" name="name" class="form-control neon-input" placeholder="Название" required>
+            </div>
+            <div class="col-md-2">
+                <select name="category" class="form-select neon-input" required>
+                    <option value="">Категория</option>
+                    <option value="Фрукты" style="color:#000;">Фрукты</option>
+                    <option value="Овощи" style="color:#000;">Овощи</option>
+                    <option value="Напитки" style="color:#000;">Напитки</option>
+                    <option value="Снеки" style="color:#000;">Снеки</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" step="0.01" name="price" class="form-control neon-input" placeholder="Цена" required>
+            </div>
+            <div class="col-md-1">
+                <select name="unit" class="form-select neon-input">
+                    <option value="кг" style="color:#000;">кг</option>
+                    <option value="шт" style="color:#000;">шт</option>
+                    <option value="пучок" style="color:#000;">пучок</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="image_url" class="form-control neon-input" placeholder="images/file.jpg">
+            </div>
+            <div class="col-md-1">
+                <input type="number" step="0.01" name="initial_stock" class="form-control neon-input" placeholder="Ост.">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn neon-btn w-100">+</button>
+            </div>
+            <div class="col-12">
+                <textarea name="description" rows="2" class="form-control neon-input mt-2" placeholder="Описание (необязательно)"></textarea>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Меняем шаг поля "Количество" в форме привоза в зависимости от единицы товара
+    const select = document.getElementById('product_select');
+    const qtyInput = document.getElementById('quantity_input');
+    if (select && qtyInput) {
+        select.addEventListener('change', function() {
+            const unit = select.options[select.selectedIndex].dataset.unit;
+            if (unit === 'кг') {
+                qtyInput.step = '0.01';
+                qtyInput.min = '0.01';
+            } else {
+                qtyInput.step = '1';
+                qtyInput.min = '1';
+            }
+        });
+    }
+</script>
+{% endblock %}

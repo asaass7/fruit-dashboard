@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block title %}Каталог — Fruit Manager{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 90px;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="neon-title mb-0"><i class="bi bi-grid"></i> Каталог товаров</h2>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('my_orders') }}" class="btn btn-outline-info">
+                <i class="bi bi-receipt"></i> Мои заказы
+            </a>
+            <a href="{{ url_for('cart') }}" class="btn neon-btn">
+                <i class="bi bi-cart3"></i> Корзина
+                {% if cart_count and cart_count > 0 %}
+                    <span class="cart-badge">{{ cart_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+
+    <!-- Плавающие категории -->
+    <div class="categories-bar">
+        <a href="{{ url_for('catalog', q=request.args.get('q',''), sort=request.args.get('sort','name')) }}"
+           class="category-chip {% if not request.args.get('category') %}active{% endif %}">
+           <i class="bi bi-collection"></i> Все
+        </a>
+        {% for c in categories %}
+            <a href="{{ url_for('catalog', category=c, q=request.args.get('q',''), sort=request.args.get('sort','name')) }}"
+               class="category-chip {% if request.args.get('category') == c %}active{% endif %}">
+               {{ c }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Поиск и сортировка -->
+    <form method="GET" action="{{ url_for('catalog') }}" class="row g-2 mb-4">
+        <input type="hidden" name="category" value="{{ request.args.get('category','') }}">
+        <div class="col-md-6">
+            <input type="text" name="q" value="{{ request.args.get('q', '') }}" class="form-control neon-input" placeholder="Поиск по названию...">
+        </div>
+        <div class="col-md-3">
+            <select name="sort" class="form-select neon-input" onchange="this.form.submit()">
+                <option value="name" style="color:#000;" {% if sort == 'name' %}selected{% endif %}>По названию</option>
+                <option value="price_asc" style="color:#000;" {% if sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+                <option value="price_desc" style="color:#000;" {% if sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+                {% if current_user.role == 'admin' %}
+                <option value="sales" style="color:#000;" {% if sort == 'sales' %}selected{% endif %}>По продажам (админ)</option>
+                <option value="date" style="color:#000;" {% if sort == 'date' %}selected{% endif %}>По дате привоза (админ)</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn neon-btn w-100">Найти</button>
+        </div>
+    </form>
+
+    {% if products %}
+    <div class="row g-4">
+        {% for p in products %}
+        {% set stock = stocks[p.id] if stocks else 0 %}
+        {% set is_weight = (p.unit == 'кг') %}
+        {% set step_val = '0.01' if is_weight else '1' %}
+        <div class="col-md-6 col-lg-4">
+            <div class="product-card" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#productModal{{ p.id }}">
+                <div class="product-img-wrap">
+                    {% if p.image_url %}
+                        <img src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}">
+                    {% else %}
+                        <span>Место для фото</span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-info text-dark">{{ p.category }}</span>
+                    <span class="badge bg-secondary">{{ p.unit }}</span>
+                </div>
+                <h5 class="text-light mb-1">{{ p.name }}</h5>
+                <p class="product-price mt-2 mb-2">{{ p.price_per_unit }} ₽ / {{ p.unit }}</p>
+
+                <div class="mb-2">
+                    {% if stock > 0 %}
+                        <span class="badge bg-success">На складе: {{ '%.2f'|format(stock) }} {{ p.unit }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">Нет в наличии</span>
+                    {% endif %}
+                </div>
+
+                {% if current_user.role == 'admin' %}
+                <div class="mb-2">
+                    <span class="sale-badge-admin">
+                        <i class="bi bi-graph-up"></i> Продано: {{ p.sales | length }} раз
+                        ({{ '%.2f' | format(p.sales | sum(attribute='total_price') or 0) }} ₽)
+                    </span>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('add_to_cart') }}" class="d-flex gap-2 mt-auto" onclick="event.stopPropagation();">
+                    <input type="hidden" name="product_id" value="{{ p.id }}">
+                    <input type="number" step="{{ step_val }}" min="{{ step_val }}" name="quantity" class="form-control neon-input" placeholder="Кол-во" required style="flex: 1;" {% if stock <= 0 %}disabled{% endif %}>
+                    <button type="submit" class="btn neon-btn" {% if stock <= 0 %}disabled{% endif %}>В корзину</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно товара -->
+        <div class="modal fade modal-dark" id="productModal{{ p.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h4 class="modal-title text-info">{{ p.name }}</h4>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="product-img-wrap" style="height: 220px;">
+                                    {% if p.image_url %}
+                                        <img src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}">
+                                    {% else %}
+                                        <span>Место для фото</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-secondary small mt-2">
+                                    <span class="badge bg-info text-dark">{{ p.category }}</span>
+                                    <span class="badge bg-secondary ms-1">{{ p.unit }}</span>
+                                </p>
+                                <p class="product-price">{{ p.price_per_unit }} ₽ / {{ p.unit }}</p>
+                                <p class="text-light small">
+                                    {% if stock > 0 %}
+                                        <span class="badge bg-success">В наличии: {{ '%.2f'|format(stock) }} {{ p.unit }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Нет в наличии</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-7">
+                                <h6 class="text-light">Описание</h6>
+                                <p class="text-secondary">{{ p.description or 'Описание пока не заполнено.' }}</p>
+
+                                {% if current_user.role == 'admin' %}
+                                <hr class="border-secondary">
+                                <h6 class="text-warning"><i class="bi bi-pencil-square"></i> Редактирование (админ)</h6>
+
+                                <div class="mb-2">
+                                    <label class="text-light small d-block mb-1">Остаток ({{ p.unit }})</label>
+                                    <form method="POST" action="{{ url_for('set_stock', id=p.id) }}" class="d-flex gap-1 align-items-center" style="max-width: 220px;">
+                                        <input type="number" step="{{ step_val }}" min="0" name="quantity" value="{{ '%.2f'|format(stock) }}" class="form-control neon-input" style="padding: 6px 10px; width: 110px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-info" title="Обновить остаток" style="padding: 6px 12px;">✓</button>
+                                    </form>
+                                </div>
+
+                                <form method="POST" action="{{ url_for('edit_product', id=p.id) }}" class="row g-2">
+                                    <div class="col-12">
+                                        <label class="form-label text-light small">Название</label>
+                                        <input type="text" name="name" value="{{ p.name }}" class="form-control neon-input">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-light small">Категория</label>
+                                        <select name="category" class="form-select neon-input">
+                                            <option value="Фрукты" style="color:#000;" {% if p.category == 'Фрукты' %}selected{% endif %}>Фрукты</option>
+                                            <option value="Овощи" style="color:#000;" {% if p.category == 'Овощи' %}selected{% endif %}>Овощи</option>
+                                            <option value="Напитки" style="color:#000;" {% if p.category == 'Напитки' %}selected{% endif %}>Напитки</option>
+                                            <option value="Снеки" style="color:#000;" {% if p.category == 'Снеки' %}selected{% endif %}>Снеки</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-light small">Единица измерения</label>
+                                        <input type="text" name="unit" value="{{ p.unit }}" class="form-control neon-input">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-light small">Цена (за ед.)</label>
+                                        <input type="number" step="0.01" name="price_per_unit" value="{{ p.price_per_unit }}" class="form-control neon-input">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-light small">Путь к картинке</label>
+                                        <input type="text" name="image_url" value="{{ p.image_url }}" class="form-control neon-input" placeholder="images/apple.jpg">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label text-light small">Описание</label>
+                                        <textarea name="description" rows="3" class="form-control neon-input">{{ p.description }}</textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn neon-btn w-100">Сохранить изменения</button>
+                                    </div>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <form method="POST" action="{{ url_for('add_to_cart') }}" class="d-flex gap-2 w-100">
+                            <input type="hidden" name="product_id" value="{{ p.id }}">
+                            <input type="number" step="{{ step_val }}" min="{{ step_val }}" name="quantity" class="form-control neon-input" placeholder="Кол-во" required style="flex: 1;" {% if stock <= 0 %}disabled{% endif %}>
+                            <button type="submit" class="btn neon-btn" {% if stock <= 0 %}disabled{% endif %}>В корзину</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="neon-card p-5 text-center">
+        <i class="bi bi-inbox display-1 text-secondary"></i>
+        <p class="mt-3 text-light">По вашему запросу ничего не найдено.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Заказ оформлен — Fruit Manager{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 110px;">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="neon-card p-5 text-center">
+                <i class="bi bi-check-circle text-success" style="font-size: 4rem;"></i>
+                <h2 class="neon-title mt-3">Ваш заказ принят!</h2>
+                <p class="text-light fs-5 mt-3">
+                    Номер вашего заказа:
+                    <strong class="text-info fs-3">{{ order_number }}</strong>
+                </p>
+
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Ваш заказ готовится.</strong><br>
+                    Заберите его по адресу: <strong>г. Казань, ул. Центральная, 39, пос. Вознесение</strong>.<br>
+                    Покажите нашему сотруднику номер вашего заказа: <strong>{{ order_number }}</strong>.
+                </div>
+
+                {% if sales %}
+                <div class="text-start mt-4">
+                    <h6 class="text-info">Состав заказа:</h6>
+                    <ul class="list-group list-group-flush">
+                        {% for s in sales %}
+                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between border-secondary">
+                            <span>{{ s.product.name }} × {{ s.quantity }}</span>
+                            <span>{{ '%.2f'|format(s.total_price) }} ₽</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <a href="{{ url_for('catalog') }}" class="btn neon-btn mt-4">Вернуться в каталог</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

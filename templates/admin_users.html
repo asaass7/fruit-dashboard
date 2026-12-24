@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи — Fruit Manager{% endblock %}
+
+{% block content %}
+<div style="margin-top: 90px;">
+    <h2 class="neon-title mb-4"><i class="bi bi-people"></i> Пользователи и их действия</h2>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="neon-card p-4">
+                <h5 class="text-info mb-3">Список пользователей</h5>
+                {% for u in users %}
+                <div class="mb-3 pb-3 border-bottom border-secondary">
+                    <div class="d-flex justify-content-between">
+                        <strong class="text-light">{{ u.username }}</strong>
+                        <span class="badge bg-{{ 'warning text-dark' if u.role == 'admin' else 'info text-dark' }}">{{ u.role }}</span>
+                    </div>
+                    <small class="text-secondary">
+                        Корзина: {{ cart_info[u.id].items_list|length }} поз. на {{ '%.2f'|format(cart_info[u.id].total) }} ₽
+                    </small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="neon-card p-4">
+                <h5 class="text-info mb-3">Журнал действий (последние 100)</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark-neon table-sm">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Пользователь</th>
+                                <th>Действие</th>
+                                <th>Детали</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.created_at.strftime('%d.%m %H:%M') }}</td>
+                                <td>{{ log.user.username if log.user else '—' }}</td>
+                                <td>{{ log.action }}</td>
+                                <td>{{ log.details }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center text-secondary">Действий пока нет.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

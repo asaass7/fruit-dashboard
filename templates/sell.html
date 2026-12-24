@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Оформить продажу{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="neon-card p-4">
+            <h3 class="neon-title mb-4">Новая продажа</h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-light">Товар</label>
+                    <select name="product_id" class="form-select neon-input" required>
+                        {% for p in products %}
+                            <option value="{{ p.id }}" style="color: #000;">{{ p.name }} — {{ p.price_per_unit }} ₽/{{ p.unit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-light">Количество</label>
+                    <input type="number" step="0.01" name="quantity" class="form-control neon-input" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-light">Способ оплаты</label>
+                    <select name="payment_method" class="form-select neon-input" required>
+                        <option value="cash" style="color: #000;">Наличные</option>
+                        <option value="card" style="color: #000;">Карта</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn neon-btn w-100">Пробить чек</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

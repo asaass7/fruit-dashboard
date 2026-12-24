@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Вход — Fruit Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="neon-card p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-shop neon-title" style="font-size: 3rem;"></i>
+                <h3 class="neon-title mt-2">Вход в систему</h3>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show">
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-light">Логин</label>
+                    <input type="text" name="username" class="form-control neon-input" placeholder="Введите логин" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-light">Пароль</label>
+                    <input type="password" name="password" class="form-control neon-input" placeholder="Введите пароль" required>
+                </div>
+                <button type="submit" class="btn neon-btn w-100">Войти</button>
+            </form>
+
+            <p class="text-center mt-3 mb-0 small">
+                <a href="{{ url_for('forgot_password') }}" class="text-info">Забыли пароль?</a>
+            </p>
+            <p class="text-center mt-2 mb-0 small">
+                Нет аккаунта? <a href="{{ url_for('register') }}" class="text-info">Регистрация</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

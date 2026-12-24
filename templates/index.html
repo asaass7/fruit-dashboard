@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fruit & Veggies — Казань</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg neon-navbar fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">
+            <i class="bi bi-basket"></i> Fruit & Veggies
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('catalog') }}" class="btn btn-outline-info btn-sm">Каталог</a>
+                <a href="{{ url_for('cart') }}" class="btn btn-outline-info btn-sm">
+                    Корзина
+                    {% if cart_count and cart_count > 0 %}
+                        <span class="cart-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-success btn-sm">Дашборд</a>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-outline-info btn-sm">Пользователи</a>
+                    <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-warning btn-sm">Админ</a>
+                    <a href="{{ url_for('stats') }}" class="btn btn-outline-info btn-sm">Статистика</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn neon-btn">Войти</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-info">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- HERO-СЛАЙДЕР -->
+<section class="hero-full">
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="{{ url_for('static', filename='images/hero.jpg') }}"
+                     onerror="this.src='https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=1600'"
+                     class="hero-slide-img" alt="Магазин">
+                <div class="hero-overlay">
+                    <h1>Свежие фрукты и овощи в Казани</h1>
+                    <p>Только свежие продукты каждый день — по доступным ценам. Находимся в посёлке Вознесение.</p>
+                    <a href="#categories" class="btn neon-btn btn-lg">Смотреть каталог ↓</a>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/slide2.jpg') }}"
+                     onerror="this.src='{{ url_for('static', filename='images/hero.jpg') }}'"
+                     class="hero-slide-img" alt="Работаем с 2021 года">
+                <div class="hero-overlay">
+                    <h1>Работаем с 2021 года</h1>
+                    <p>Уже несколько лет радуем жителей Казани свежими продуктами и отличным сервисом.</p>
+                    <a href="#categories" class="btn neon-btn btn-lg">Посмотреть ассортимент</a>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/slide3.jpg') }}"
+                     onerror="this.src='{{ url_for('static', filename='images/hero.jpg') }}'"
+                     class="hero-slide-img" alt="Опыт работы">
+                <div class="hero-overlay">
+                    <h1>Опыт работы больше 5 лет</h1>
+                    <p>Профессиональный подход к выбору фруктов и овощей, только проверенные поставщики.</p>
+                    <a href="#categories" class="btn neon-btn btn-lg">Заглянуть в каталог</a>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/slide4.jpg') }}"
+                     onerror="this.src='{{ url_for('static', filename='images/hero.jpg') }}'"
+                     class="hero-slide-img" alt="Мы в соцсетях">
+                <div class="hero-overlay">
+                    <h1>Следите за нами в соцсетях</h1>
+                    <p>Мы в Instagram и TikTok — там акции, новинки и свежие поступления каждый день.</p>
+                    <a href="#categories" class="btn neon-btn btn-lg">Перейти к покупкам</a>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</section>
+
+<!-- КАТЕГОРИИ -->
+<section id="categories" class="container py-5">
+    <h2 class="neon-title text-center mb-5 reveal">Наши категории</h2>
+    <div class="row g-4">
+        <div class="col-md-4 reveal">
+            <a class="text-decoration-none" {% if current_user.is_authenticated %}href="{{ url_for('catalog', category='Фрукты') }}"{% else %}href="#" data-bs-toggle="modal" data-bs-target="#needLoginModal"{% endif %}>
+                <div class="neon-card category-card h-100">
+                    <img src="{{ url_for('static', filename='images/fruits.JPG') }}"
+                         onerror="this.src='https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600'" alt="Фрукты">
+                    <div class="p-3 text-center">
+                        <h5 class="text-light">Фрукты</h5>
+                        <p class="text-secondary small mb-0">Яблоки, бананы, мандарины, гранат и другие</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 reveal">
+            <a class="text-decoration-none" {% if current_user.is_authenticated %}href="{{ url_for('catalog', category='Овощи') }}"{% else %}href="#" data-bs-toggle="modal" data-bs-target="#needLoginModal"{% endif %}>
+                <div class="neon-card category-card h-100">
+                    <img src="{{ url_for('static', filename='images/vegetables.jpg') }}"
+                         onerror="this.src='https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600'" alt="Овощи">
+                    <div class="p-3 text-center">
+                        <h5 class="text-light">Овощи</h5>
+                        <p class="text-secondary small mb-0">Помидоры, огурцы, перец, зелень и многое другое</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 reveal">
+            <a class="text-decoration-none" {% if current_user.is_authenticated %}href="{{ url_for('catalog', category='Напитки') }}"{% else %}href="#" data-bs-toggle="modal" data-bs-target="#needLoginModal"{% endif %}>
+                <div class="neon-card category-card h-100">
+                    <img src="{{ url_for('static', filename='images/drinks.jpg') }}"
+                         onerror="this.src='https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=600'" alt="Напитки">
+                    <div class="p-3 text-center">
+                        <h5 class="text-light">Напитки и снеки</h5>
+                        <p class="text-secondary small mb-0">Pepsi, Coca-Cola, соки, шоколадки и чипсы</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- КАРТА -->
+<section class="container py-5">
+    <div class="neon-card p-4 reveal">
+        <div class="row align-items-center">
+            <div class="col-md-5">
+                <h2 class="neon-title">Как нас найти?</h2>
+                <p class="fs-5 mt-3 text-light"><i class="bi bi-geo-alt-fill text-danger"></i> г. Казань, ул. Центральная, 39, пос. Вознесение</p>
+                <p class="fs-5 text-light"><i class="bi bi-clock-fill text-info"></i> Ежедневно с 08:00 до 21:00</p>
+            </div>
+            <div class="col-md-7">
+                <div class="ratio ratio-16x9 rounded overflow-hidden">
+                    <iframe src="https://yandex.ru/map-widget/v1/?ll=49.255364%2C55.767018&z=17&pt=49.255364,55.767018,pm2rdm" width="100%" height="100%" frameborder="0"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- КНОПКА "ЗАКАЗАТЬ" -->
+<section class="order-cta reveal">
+    <h2 class="neon-title mb-3">Хотите сделать заказ?</h2>
+    <p class="text-light mb-4">Войдите в систему — и вы сможете увидеть каталог с ценами и оформить заказ</p>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('catalog') }}" class="btn order-btn">Перейти в каталог</a>
+    {% else %}
+        <button class="btn order-btn" data-bs-toggle="modal" data-bs-target="#loginModal">
+            Заказать у нас
+        </button>
+    {% endif %}
+</section>
+
+<!-- МОДАЛКА: чтобы заказать — войдите -->
+<div class="modal fade modal-dark" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-info">Чтобы заказать — войдите</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="mb-4">Каталог с ценами и возможностью заказа доступен только авторизованным пользователям.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{{ url_for('login') }}" class="btn neon-btn">Войти</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-info">Регистрация</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА: для категорий, если не авторизован -->
+<div class="modal fade modal-dark" id="needLoginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-info">Войдите, чтобы посмотреть каталог</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="mb-4">Для просмотра товаров категории и оформления заказа необходимо войти в аккаунт.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{{ url_for('login') }}" class="btn neon-btn">Войти</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-info">Регистрация</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 text-secondary small">
+    Fruit & Veggies © 2026 — учебный проект
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

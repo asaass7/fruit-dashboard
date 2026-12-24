@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Мои заказы — Fruit Manager{% endblock %}
+
+{% block content %}
+<div style="margin-top: 90px;">
+    <h2 class="neon-title mb-4"><i class="bi bi-receipt"></i> Мои заказы</h2>
+
+    {% if sales %}
+    <div class="neon-card p-4">
+        <div class="table-responsive">
+            <table class="table table-dark-neon table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Дата</th>
+                        <th>Товар</th>
+                        <th>Кол-во</th>
+                        <th>Сумма</th>
+                        <th>Оплата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sales %}
+                    <tr>
+                        <td><strong class="text-info">{{ s.order_number or '—' }}</strong></td>
+                        <td>{{ s.sale_date.strftime('%d.%m.%Y %H:%M') }}</td>
+                        <td>{{ s.product.name if s.product else '—' }}</td>
+                        <td>{{ s.quantity }}</td>
+                        <td><strong class="text-info">{{ '%.2f'|format(s.total_price) }} ₽</strong></td>
+                        <td>{{ 'Карта' if s.payment_method == 'card' else 'Наличные' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="neon-card p-5 text-center">
+        <i class="bi bi-receipt display-1 text-secondary"></i>
+        <p class="mt-3 text-light">Заказов пока нет.</p>
+        <a href="{{ url_for('catalog') }}" class="btn neon-btn mt-3">Перейти в каталог</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="neon-card p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus neon-title" style="font-size: 3rem;"></i>
+                <h3 class="neon-title mt-2">Регистрация</h3>
+            </div>
+            <form method="POST" id="reg-form">
+                <div class="mb-3">
+                    <label class="form-label text-light">Логин</label>
+                    <input type="text" name="username" class="form-control neon-input" placeholder="Придумайте логин" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-light">Пароль</label>
+                    <input type="password" name="password" id="password" class="form-control neon-input" placeholder="Минимум 6 символов" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-light">Повторите пароль</label>
+                    <input type="password" name="password2" id="password2" class="form-control neon-input" placeholder="Ещё раз" required>
+                </div>
+                <button type="submit" class="btn neon-btn w-100">Создать аккаунт</button>
+            </form>
+            <p class="text-center mt-3 mb-0 small">
+                <a href="{{ url_for('login') }}" class="text-info">Уже есть аккаунт? Войти</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('reg-form').addEventListener('submit', function(e) {
+    const p1 = document.getElementById('password').value;
+    const p2 = document.getElementById('password2').value;
+    if (p1 !== p2) {
+        e.preventDefault();
+        alert('Пароли не совпадают!');
+    }
+    if (p1.length < 6) {
+        e.preventDefault();
+        alert('Пароль должен быть не менее 6 символов.');
+    }
+});
+</script>
+{% endblock %}

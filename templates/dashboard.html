@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Дашборд — Fruit Manager{% endblock %}
+
+{% block content %}
+<div style="margin-top: 90px;">
+    <h2 class="neon-title mb-4"><i class="bi bi-speedometer2"></i> Дашборд</h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="neon-card p-3 text-center">
+                <h6 class="text-info text-uppercase small">Выручка сегодня</h6>
+                <h3 class="neon-title mb-0">{{ revenue }} ₽</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="neon-card p-3 text-center">
+                <h6 class="text-info text-uppercase small">Выручка за 7 дней</h6>
+                <h3 class="neon-title mb-0">{{ '%.2f'|format(revenue_week) }} ₽</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="neon-card p-3 text-center">
+                <h6 class="text-info text-uppercase small">Пользователей</h6>
+                <h3 class="neon-title mb-0">{{ users_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="neon-card p-3 text-center">
+                <h6 class="text-info text-uppercase small">Товаров</h6>
+                <h3 class="neon-title mb-0">{{ products_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="neon-card p-4">
+                <h5 class="text-info mb-3">Продажи за 7 дней</h5>
+                <canvas id="salesChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="neon-card p-4 h-100">
+                <h5 class="text-info mb-3">Топ-5 по выручке</h5>
+                <ul class="list-group list-group-flush">
+                    {% for name, total in top_sales %}
+                    <li class="list-group-item bg-transparent text-light d-flex justify-content-between border-secondary">
+                        <span>{{ name }}</span>
+                        <strong class="text-info">{{ '%.2f'|format(total) }} ₽</strong>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item bg-transparent text-secondary">Продаж пока нет.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels | tojson }},
+            datasets: [{
+                label: 'Выручка, ₽',
+                data: {{ chart_data | tojson }},
+                backgroundColor: 'rgba(0, 200, 255, 0.4)',
+                borderColor: '#00e5ff',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color: '#e8e8f0' } } },
+            scales: {
+                x: { ticks: { color: '#a0a0b0' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#a0a0b0' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}
