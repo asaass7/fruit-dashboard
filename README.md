@@ -49,25 +49,21 @@
 
 ### 1. Клонировать репозиторий
 
-git clone https://github.com/ТВОЙ_ЛОГИН/fruit-dashboard.git
+git clone https://github.com/asaass7/fruit-dashboard.git
 cd fruit-dashboard
-2. Создать виртуальное окружение
+### 2. Создать виртуальное окружение
 
-bash
 python3 -m venv venv
 source venv/bin/activate      # macOS / Linux
-# venv\Scripts\activate       # Windows
-3. Установить зависимости
+venv\Scripts\activate       # Windows
+### 3. Установить зависимости
 
-bash
 pip install -r requirements.txt
-4. Создать базу данных
+### 4. Создать базу данных
 
-bash
 createdb fruit_db
-5. Настроить .env
+### 5. Настроить .env
 
-bash
 cp .env.example .env
 Открой .env и укажи свои параметры:
 
@@ -79,13 +75,11 @@ DB_PASSWORD=your_password
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_NAME=fruit_db
-6. Применить миграции
+### 6. Применить миграции
 
-bash
 flask db upgrade
-7. Запустить сервер
+### 7. Запустить сервер
 
-bash
 python app.py
 Приложение доступно по адресу http://127.0.0.1:5000.
 
