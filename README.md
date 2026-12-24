@@ -53,9 +53,8 @@ git clone https://github.com/asaass7/fruit-dashboard.git
 cd fruit-dashboard
 ### 2. Создать виртуальное окружение
 
-python3 -m venv venv
-source venv/bin/activate      # macOS / Linux
-venv\Scripts\activate       # Windows
+- python3 -m venv venv
+- source venv/bin/activate     
 ### 3. Установить зависимости
 
 pip install -r requirements.txt
@@ -64,17 +63,13 @@ pip install -r requirements.txt
 createdb fruit_db
 ### 5. Настроить .env
 
-cp .env.example .env
-Открой .env и укажи свои параметры:
-
-text
-SECRET_KEY=your-secret-key
-DEBUG=True
-DB_USER=postgres
-DB_PASSWORD=your_password
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_NAME=fruit_db
+- SECRET_KEY=your-secret-key
+- DEBUG=True
+- DB_USER=postgres
+- DB_PASSWORD=your_password
+- DB_HOST=127.0.0.1
+- DB_PORT=5432
+- DB_NAME=fruit_db
 ### 6. Применить миграции
 
 flask db upgrade
