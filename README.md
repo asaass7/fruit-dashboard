@@ -44,40 +44,11 @@
 - защита от перебора: одинаковый ответ для существующего и несуществующего логина;
 - проверка остатков при добавлении в корзину и оформлении заказа.
 
-## Структура проекта
-fruit_dashboard/
-├── app.py # маршруты и бизнес-логика
-├── config.py # класс Config, загрузка .env
-├── extensions.py # db, migrate, login_manager, csrf
-├── models.py # модели SQLAlchemy
-├── requirements.txt # зависимости
-├── .env.example # образец конфигурации
-├── migrations/ # миграции Flask-Migrate
-├── static/
-│ ├── css/style.css # неоновая тема
-│ └── images/ # картинки товаров и категорий
-└── templates/
-├── base.html
-├── index.html
-├── login.html
-├── register.html
-├── forgot_password.html
-├── reset_password.html
-├── catalog.html
-├── cart.html
-├── order_success.html
-├── my_orders.html
-├── dashboard.html
-├── admin.html
-├── stats.html
-└── admin_users.html
-
-text
 
 ## Установка и запуск
 
 ### 1. Клонировать репозиторий
-```bash
+
 git clone https://github.com/ТВОЙ_ЛОГИН/fruit-dashboard.git
 cd fruit-dashboard
 2. Создать виртуальное окружение
@@ -118,27 +89,6 @@ bash
 python app.py
 Приложение доступно по адресу http://127.0.0.1:5000.
 
-Тестовые аккаунты
-
-(после регистрации через /register или создания через psql)
-
-Логин	Пароль	Роль
-admin	admin123	admin
-asa	password	user
-База данных
-
-7 таблиц:
-
-users — пользователи (логин, хеш пароля, роль);
-products — товары (название, категория, цена, единица, описание, картинка);
-batches — партии привоза (количество, закупочная цена, дата);
-sales — продажи/заказы (номер заказа, имя и телефон клиента, товар, кол-во, сумма, способ оплаты, дата);
-cart_items — корзина (пользователь, товар, количество);
-action_logs — журнал действий;
-password_reset_token — одноразовые токены сброса пароля.
-Лицензия
-
-Учебный проект. ГАПОУ «Казанский колледж технологии и дизайна», специальность 09.02.07.
 
 Автор
 
